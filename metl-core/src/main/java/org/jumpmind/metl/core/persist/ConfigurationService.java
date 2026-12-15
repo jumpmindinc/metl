@@ -1360,9 +1360,9 @@ public class ConfigurationService extends AbstractService
     @Override
     public List<Component> findDependentSharedComponents(String flowId) {
         List<Component> sharedComponents = new ArrayList<Component>();
-        final String SHARED_COMPONENTS_BY_FLOW_SQL = "select distinct c.id from %1$s_flow_step fs inner join %1$s_component c on fs.component_id = c.id where fs.flow_id = '%2$s' and c.shared=1";
+        final String SHARED_COMPONENTS_BY_FLOW_SQL = "select distinct c.id from %1$s_flow_step fs inner join %1$s_component c on fs.component_id = c.id where fs.flow_id = ? and c.shared=1";
         ISqlTemplate template = databasePlatform.getSqlTemplate();
-        List<Row> ids = template.query(String.format(SHARED_COMPONENTS_BY_FLOW_SQL, tablePrefix, flowId));
+        List<Row> ids = template.query(String.format(SHARED_COMPONENTS_BY_FLOW_SQL, tablePrefix), new Object[] {flowId});
         for (Row row : ids) {
             sharedComponents.add(this.findComponent(row.getString("id"), false));
         }
@@ -1388,10 +1388,10 @@ public class ConfigurationService extends AbstractService
     public List<RelationalModel> findDependentModels(String flowId) {
         List<RelationalModel> models = new ArrayList<RelationalModel>();
         final String MODELS_BY_FLOW_SQL = "select distinct dt.model_id from  "
-                + "(select distinct output_model_id as model_id from %1$s_flow_step fs inner join %1$s_component c on fs.component_id = c.id where fs.flow_id = '%2$s' and output_model_id is not null union "
-                + " select distinct input_model_id as model_id from %1$s_flow_step fs inner join %1$s_component c on fs.component_id = c.id where fs.flow_id = '%2$s' and input_model_id is not null) dt";
+                + "(select distinct output_model_id as model_id from %1$s_flow_step fs inner join %1$s_component c on fs.component_id = c.id where fs.flow_id = ? and output_model_id is not null union "
+                + " select distinct input_model_id as model_id from %1$s_flow_step fs inner join %1$s_component c on fs.component_id = c.id where fs.flow_id = ? and input_model_id is not null) dt";
         ISqlTemplate template = databasePlatform.getSqlTemplate();
-        List<Row> ids = template.query(String.format(MODELS_BY_FLOW_SQL, tablePrefix, flowId));
+        List<Row> ids = template.query(String.format(MODELS_BY_FLOW_SQL, tablePrefix), new Object[] {flowId, flowId});
         for (Row row : ids) {
             models.add(this.findRelationalModel(row.getString("model_id")));
         }
@@ -1401,9 +1401,9 @@ public class ConfigurationService extends AbstractService
     @Override
     public List<Flow> findDependentFlows(String projectVersionId) {
         List<Flow> flows = new ArrayList<Flow>();
-        final String FLOWS_BY_PROJECT_SQL = "select distinct id from %1$s_flow where project_version_id =  '%2$s'";
+        final String FLOWS_BY_PROJECT_SQL = "select distinct id from %1$s_flow where project_version_id =  ?";
         ISqlTemplate template = databasePlatform.getSqlTemplate();
-        List<Row> ids = template.query(String.format(FLOWS_BY_PROJECT_SQL, tablePrefix, projectVersionId));
+        List<Row> ids = template.query(String.format(FLOWS_BY_PROJECT_SQL, tablePrefix), new Object[] {projectVersionId});
         for (Row row : ids) {
             flows.add(this.findFlow(row.getString("id")));
         }
@@ -1778,11 +1778,11 @@ public class ConfigurationService extends AbstractService
                 + "   inner join %1$s_model_attrib ma "
                 + "      on tma.id = mrm.target_entity_id "
                 + "where "
-                + "   sma.entity_id = '%2$s' and "
-                + "   tma.entity_id = '%3$s' ";
+                + "   sma.entity_id = ? and "
+                + "   tma.entity_id = ?";
         ISqlTemplate template = databasePlatform.getSqlTemplate();
         List<Row> modelRelationIds = template.query(String.format(RELATIONSHIPS_BTWN_ENTITIES_SQL, 
-        		tablePrefix, sourceEntityId, targetEntityId));
+        		tablePrefix), new Object[] {sourceEntityId, targetEntityId});
         for (Row row : modelRelationIds) {
             Map<String, Object> params = new HashMap<String, Object>();
             params.put("id", row.getString("model_relation_id"));        		
@@ -1859,9 +1859,9 @@ public class ConfigurationService extends AbstractService
                 + "      on et.tag_id = t.id "
                 + "where "
                 + "   p.deleted=0 and "
-                + "   t.name like '%%" + tagFilterText + "%%'";
+                + "   t.name like ?";
         ISqlTemplate template = databasePlatform.getSqlTemplate();
-        List<Row> ids = template.query(String.format(PROJECTS_WITH_TAG_LIKE_SQL, tablePrefix));
+        List<Row> ids = template.query(String.format(PROJECTS_WITH_TAG_LIKE_SQL, tablePrefix), new Object[] {"%%" + tagFilterText + "%%"});
         for (Row row : ids) {
             projects.add(this.findProject(row.getString("id")));
         }
@@ -1888,12 +1888,12 @@ public class ConfigurationService extends AbstractService
                         + "   inner join %1$s_entity_tag et "
                         + "      on t.id = et.tag_id "
                         + "where "
-                        + "   et.entity_id='%2$s' ";
+                        + "   et.entity_id= ?";
         } else {
             throw new UnsupportedOperationException();
         }
         ISqlTemplate template = databasePlatform.getSqlTemplate();
-        List<Row> ids = template.query(String.format(sql, tablePrefix, entityId));
+        List<Row> ids = template.query(String.format(sql, tablePrefix), new Object[] {entityId});
         for (Row row : ids) {
             Tag tag = new Tag(row.getString("id"), row.getString("name"), row.getInt("color"));
             tags.add(tag);
@@ -1918,11 +1918,11 @@ public class ConfigurationService extends AbstractService
                 "   inner join %1$s_model_schema_object so " + 
                 "      on hm.id = so.model_id " + 
                 "where " +
-                "   hm.id = '%2$s' " +
+                "   hm.id = ? " +
                 "   and so.parent_id is null "; 
 
         ISqlTemplate template = databasePlatform.getSqlTemplate();
-        List<Row> ids = template.query(String.format(ROOT_OF_HIERARCHY_MODEL_SQL, tablePrefix, modelId));
+        List<Row> ids = template.query(String.format(ROOT_OF_HIERARCHY_MODEL_SQL, tablePrefix), new Object[] {modelId});
         if (ids.size() == 0) {
             return null;
         } else {

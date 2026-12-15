@@ -544,8 +544,8 @@ public class OperationsService extends AbstractService implements IOperationsSer
                 "      on oldres.row_id = newres.row_id\n" + 
 //                "      and newres.id = ars.resource_id\n" + 
                 "where\n" + 
-                "   ars.agent_id='%2$s'\n" + 
-                "   and newres.id='%3$s'\n" + 
+                "   ars.agent_id=?\n" + 
+                "   and newres.id=?\n" + 
                 "   and ars.create_time =\n" + 
                 "   (\n" + 
                 "      select max(ars2.create_time)\n" + 
@@ -554,7 +554,7 @@ public class OperationsService extends AbstractService implements IOperationsSer
                 "   )";
         
         ISqlTemplate template = databasePlatform.getSqlTemplate();
-        List<Row> ids = template.query(String.format(MOST_RECENT_DEPLOYED_RESOURCE_SETTING_SQL, tablePrefix, agentId, resourceId));
+        List<Row> ids = template.query(String.format(MOST_RECENT_DEPLOYED_RESOURCE_SETTING_SQL, tablePrefix), new Object[] {agentId, resourceId});
         for (Row row : ids) {
             AgentResourceSetting resourceSetting = new AgentResourceSetting();
             resourceSetting.setAgentId(agentId);
