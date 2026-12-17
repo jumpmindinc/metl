@@ -75,7 +75,10 @@ dependencies {
         exclude group: 'xerces'
     }
     api "org.jgrapht:jgrapht-core:1.5.2"
-    api "org.apache.kafka:kafka-clients:$apacheKafkaVersion"
+    api ("org.apache.kafka:kafka-clients:$apacheKafkaVersion") {
+    	exclude group: 'org.xerial.snappy'
+    }
+    api "org.xerial.snappy:snappy-java:1.1.10.10"
     testImplementation "org.mockito:mockito-all:$mockitoVersion"
     testImplementation "org.powermock:powermock-api-mockito:$powerMockVersion"
     testImplementation "org.powermock:powermock-module-junit4:$powerMockVersion"    
