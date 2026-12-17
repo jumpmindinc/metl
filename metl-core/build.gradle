@@ -82,7 +82,10 @@ dependencies {
     testImplementation "xmlunit:xmlunit:$xmlunitVersion"
 
     /* TODO: AWS SDK dependencies in resource-core instead? */
-    api "com.amazonaws:aws-encryption-sdk-java:${awsEncryptionSdkVersion}"
+    api ("com.amazonaws:aws-encryption-sdk-java:${awsEncryptionSdkVersion}") {
+    	exclude group: 'org.bouncycastle'
+    }
+    api "org.bouncycastle:bcprov-jdk18on:${bouncycastleVersion}"
     /* required by aws-encryption-sdk-java: */
     api "com.amazonaws:aws-java-sdk-core:${awsSdkVersion1}"
     api "com.amazonaws:aws-java-sdk-kms:${awsSdkVersion1}"
