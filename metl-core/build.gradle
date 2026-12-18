@@ -78,9 +78,11 @@ dependencies {
     api ("org.apache.kafka:kafka-clients:$apacheKafkaVersion") {
     	exclude group: 'org.xerial.snappy'
     	exclude group: 'at.yawk.lz4'
+    	exclude group: 'com.github.luben'
     }
     api "org.xerial.snappy:snappy-java:1.1.10.10"
     api "at.yawk.lz4:lz4-java:1.12.1"
+    api "com.github.luben:zstd-jni:1.5.7-29"
     testImplementation "org.mockito:mockito-all:$mockitoVersion"
     testImplementation "org.powermock:powermock-api-mockito:$powerMockVersion"
     testImplementation "org.powermock:powermock-module-junit4:$powerMockVersion"    
