@@ -11,6 +11,7 @@ dependencies {
 }
 
 dependencies {
+	api enforcedPlatform('io.netty:netty-bom:4.1.140.Final')
     api "org.slf4j:slf4j-api:$slf4jVersion"
     api "org.slf4j:jul-to-slf4j:$slf4jVersion"
     api "org.slf4j:jcl-over-slf4j:$slf4jVersion"
